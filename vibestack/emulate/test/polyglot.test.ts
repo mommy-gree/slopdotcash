@@ -584,3 +584,15 @@ describe("redact/polyglot & web3 secret redaction", () => {
     expect((JSON.parse(psAfter.stdout) as { total: number }).total).toBe(0);
   });
 });
+
+describe("emulator audit regression", () => {
+  it("sees Rust smarty-openweather-weatherapi crates", () => {
+    const root = makeTempDir("vs-emu-rust-smarty-openweather-weatherapi-");
+    writeFiles(root, {
+      "src/main.rs": ["use smarty::Client;", "use openweather::Client;", "use weatherapi::Client;"].join("\n"),
+    });
+    const audit = auditExternalServices(root);
+    expect(audit.scannedFiles).toBe(1);
+    expect(audit.uncovered.map((s) => s.service).sort()).toEqual(["openweather", "smarty", "weatherapi"]);
+  });
+});
