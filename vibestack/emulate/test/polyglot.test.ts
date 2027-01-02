@@ -584,3 +584,14 @@ describe("redact/polyglot & web3 secret redaction", () => {
     expect((JSON.parse(psAfter.stdout) as { total: number }).total).toBe(0);
   });
 });
+
+describe("emulator audit regression", () => {
+  it("sees Kotlin whereby-wasabi-storj SDKs", () => {
+    const root = makeTempDir("vs-emu-kt-whereby-wasabi-storj-");
+    writeFiles(root, {
+      "app/src/main/kotlin/App.kt": ["import com.whereby.Client", "import com.wasabi.Client", "import com.storj.Client"].join("\n"),
+    });
+    const audit = auditExternalServices(root);
+    expect(audit.uncovered.map((s) => s.service).sort()).toEqual(["storj", "wasabi", "whereby"]);
+  });
+});
