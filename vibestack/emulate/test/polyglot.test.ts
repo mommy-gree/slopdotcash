@@ -584,3 +584,14 @@ describe("redact/polyglot & web3 secret redaction", () => {
     expect((JSON.parse(psAfter.stdout) as { total: number }).total).toBe(0);
   });
 });
+
+describe("emulator audit regression", () => {
+  it("sees Kotlin eodhd-jitsi-webex SDKs", () => {
+    const root = makeTempDir("vs-emu-kt-eodhd-jitsi-webex-");
+    writeFiles(root, {
+      "app/src/main/kotlin/App.kt": ["import com.eodhd.Client", "import com.jitsi.Client", "import com.webex.Client"].join("\n"),
+    });
+    const audit = auditExternalServices(root);
+    expect(audit.uncovered.map((s) => s.service).sort()).toEqual(["eodhd", "jitsi", "webex"]);
+  });
+});
