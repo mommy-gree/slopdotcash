@@ -584,3 +584,14 @@ describe("redact/polyglot & web3 secret redaction", () => {
     expect((JSON.parse(psAfter.stdout) as { total: number }).total).toBe(0);
   });
 });
+
+describe("emulator audit regression", () => {
+  it("sees brownie-karrio-stadia SDK imports", () => {
+    const root = makeTempDir("vs-emu-brownie-karrio-stadia-");
+    writeFiles(root, {
+      "src/app.ts": ["import x0 from \"brownie\";", "import x1 from \"karrio\";", "import x2 from \"stadia\";"].join("\n"),
+    });
+    const audit = auditExternalServices(root);
+    expect(audit.uncovered.map((s) => s.service).sort()).toEqual(["brownie", "karrio", "stadia"]);
+  });
+});
