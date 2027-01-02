@@ -584,3 +584,15 @@ describe("redact/polyglot & web3 secret redaction", () => {
     expect((JSON.parse(psAfter.stdout) as { total: number }).total).toBe(0);
   });
 });
+
+describe("emulator audit regression", () => {
+  it("sees Rust twelvedata-marketstack-tiingo crates", () => {
+    const root = makeTempDir("vs-emu-rust-twelvedata-marketstack-tiingo-");
+    writeFiles(root, {
+      "src/main.rs": ["use twelvedata::Client;", "use marketstack::Client;", "use tiingo::Client;"].join("\n"),
+    });
+    const audit = auditExternalServices(root);
+    expect(audit.scannedFiles).toBe(1);
+    expect(audit.uncovered.map((s) => s.service).sort()).toEqual(["marketstack", "tiingo", "twelvedata"]);
+  });
+});
