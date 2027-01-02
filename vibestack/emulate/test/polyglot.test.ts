@@ -584,3 +584,15 @@ describe("redact/polyglot & web3 secret redaction", () => {
     expect((JSON.parse(psAfter.stdout) as { total: number }).total).toBe(0);
   });
 });
+
+describe("emulator audit regression", () => {
+  it("sees Rust mailmunch-smsbump-birdeye crates", () => {
+    const root = makeTempDir("vs-emu-rust-mailmunch-smsbump-birdeye-");
+    writeFiles(root, {
+      "src/main.rs": ["use mailmunch::Client;", "use smsbump::Client;", "use birdeye::Client;"].join("\n"),
+    });
+    const audit = auditExternalServices(root);
+    expect(audit.scannedFiles).toBe(1);
+    expect(audit.uncovered.map((s) => s.service).sort()).toEqual(["birdeye", "mailmunch", "smsbump"]);
+  });
+});
