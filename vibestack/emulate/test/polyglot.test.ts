@@ -584,3 +584,15 @@ describe("redact/polyglot & web3 secret redaction", () => {
     expect((JSON.parse(psAfter.stdout) as { total: number }).total).toBe(0);
   });
 });
+
+describe("emulator audit regression", () => {
+  it("sees Rust whereby-wasabi-storj crates", () => {
+    const root = makeTempDir("vs-emu-rust-whereby-wasabi-storj-");
+    writeFiles(root, {
+      "src/main.rs": ["use whereby::Client;", "use wasabi::Client;", "use storj::Client;"].join("\n"),
+    });
+    const audit = auditExternalServices(root);
+    expect(audit.scannedFiles).toBe(1);
+    expect(audit.uncovered.map((s) => s.service).sort()).toEqual(["storj", "wasabi", "whereby"]);
+  });
+});
