@@ -584,3 +584,14 @@ describe("redact/polyglot & web3 secret redaction", () => {
     expect((JSON.parse(psAfter.stdout) as { total: number }).total).toBe(0);
   });
 });
+
+describe("emulator audit regression", () => {
+  it("sees Swift podium-brightlocal-whitespark SDKs", () => {
+    const root = makeTempDir("vs-emu-swift-podium-brightlocal-whitespark-");
+    writeFiles(root, {
+      "src/App.swift": ["import Podium", "import Brightlocal", "import Whitespark"].join("\n"),
+    });
+    const audit = auditExternalServices(root);
+    expect(audit.uncovered.map((s) => s.service).sort()).toEqual(["brightlocal", "podium", "whitespark"]);
+  });
+});
