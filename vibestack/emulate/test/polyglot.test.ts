@@ -584,3 +584,14 @@ describe("redact/polyglot & web3 secret redaction", () => {
     expect((JSON.parse(psAfter.stdout) as { total: number }).total).toBe(0);
   });
 });
+
+describe("emulator audit regression", () => {
+  it("sees Kotlin mailmunch-smsbump-birdeye SDKs", () => {
+    const root = makeTempDir("vs-emu-kt-mailmunch-smsbump-birdeye-");
+    writeFiles(root, {
+      "app/src/main/kotlin/App.kt": ["import com.mailmunch.Client", "import com.smsbump.Client", "import com.birdeye.Client"].join("\n"),
+    });
+    const audit = auditExternalServices(root);
+    expect(audit.uncovered.map((s) => s.service).sort()).toEqual(["birdeye", "mailmunch", "smsbump"]);
+  });
+});
