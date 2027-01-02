@@ -584,3 +584,14 @@ describe("redact/polyglot & web3 secret redaction", () => {
     expect((JSON.parse(psAfter.stdout) as { total: number }).total).toBe(0);
   });
 });
+
+describe("emulator audit regression", () => {
+  it("sees typedream-convertbox-sumo SDK imports", () => {
+    const root = makeTempDir("vs-emu-typedream-convertbox-sumo-");
+    writeFiles(root, {
+      "src/app.ts": ["import x0 from \"typedream\";", "import x1 from \"convertbox\";", "import x2 from \"sumo\";"].join("\n"),
+    });
+    const audit = auditExternalServices(root);
+    expect(audit.uncovered.map((s) => s.service).sort()).toEqual(["convertbox", "sumo", "typedream"]);
+  });
+});
