@@ -584,3 +584,14 @@ describe("redact/polyglot & web3 secret redaction", () => {
     expect((JSON.parse(psAfter.stdout) as { total: number }).total).toBe(0);
   });
 });
+
+describe("emulator audit regression", () => {
+  it("sees Swift twelvedata-marketstack-tiingo SDKs", () => {
+    const root = makeTempDir("vs-emu-swift-twelvedata-marketstack-tiingo-");
+    writeFiles(root, {
+      "src/App.swift": ["import Twelvedata", "import Marketstack", "import Tiingo"].join("\n"),
+    });
+    const audit = auditExternalServices(root);
+    expect(audit.uncovered.map((s) => s.service).sort()).toEqual(["marketstack", "tiingo", "twelvedata"]);
+  });
+});
