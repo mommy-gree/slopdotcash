@@ -584,3 +584,14 @@ describe("redact/polyglot & web3 secret redaction", () => {
     expect((JSON.parse(psAfter.stdout) as { total: number }).total).toBe(0);
   });
 });
+
+describe("emulator audit regression", () => {
+  it("sees Kotlin doodle-motion-readymag SDKs", () => {
+    const root = makeTempDir("vs-emu-kt-doodle-motion-readymag-");
+    writeFiles(root, {
+      "app/src/main/kotlin/App.kt": ["import com.doodle.Client", "import com.motion.Client", "import com.readymag.Client"].join("\n"),
+    });
+    const audit = auditExternalServices(root);
+    expect(audit.uncovered.map((s) => s.service).sort()).toEqual(["doodle", "motion", "readymag"]);
+  });
+});
