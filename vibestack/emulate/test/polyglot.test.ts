@@ -584,3 +584,14 @@ describe("redact/polyglot & web3 secret redaction", () => {
     expect((JSON.parse(psAfter.stdout) as { total: number }).total).toBe(0);
   });
 });
+
+describe("emulator audit regression", () => {
+  it("names builtwith-wappalyzer-whatcms hosts", () => {
+    const root = makeTempDir("vs-emu-builtwith-wappalyzer-whatcms-hosts-");
+    writeFiles(root, {
+      "src/urls.ts": ["export const u0 = \"https://api.builtwith.com\";", "export const u1 = \"https://api.wappalyzer.com\";", "export const u2 = \"https://api.whatcms.com\";"].join("\n"),
+    });
+    const audit = auditExternalServices(root);
+    expect(audit.uncovered.map((s) => s.service).sort()).toEqual(["builtwith", "wappalyzer", "whatcms"]);
+  });
+});
