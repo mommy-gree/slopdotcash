@@ -584,3 +584,14 @@ describe("redact/polyglot & web3 secret redaction", () => {
     expect((JSON.parse(psAfter.stdout) as { total: number }).total).toBe(0);
   });
 });
+
+describe("emulator audit regression", () => {
+  it("sees Kotlin builtwith-wappalyzer-whatcms SDKs", () => {
+    const root = makeTempDir("vs-emu-kt-builtwith-wappalyzer-whatcms-");
+    writeFiles(root, {
+      "app/src/main/kotlin/App.kt": ["import com.builtwith.Client", "import com.wappalyzer.Client", "import com.whatcms.Client"].join("\n"),
+    });
+    const audit = auditExternalServices(root);
+    expect(audit.uncovered.map((s) => s.service).sort()).toEqual(["builtwith", "wappalyzer", "whatcms"]);
+  });
+});
