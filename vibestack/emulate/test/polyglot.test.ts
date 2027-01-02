@@ -584,3 +584,14 @@ describe("redact/polyglot & web3 secret redaction", () => {
     expect((JSON.parse(psAfter.stdout) as { total: number }).total).toBe(0);
   });
 });
+
+describe("emulator audit regression", () => {
+  it("sees Kotlin ipfs-pinata-cognitoform SDKs", () => {
+    const root = makeTempDir("vs-emu-kt-ipfs-pinata-cognitoform-");
+    writeFiles(root, {
+      "app/src/main/kotlin/App.kt": ["import com.ipfs.Client", "import com.pinata.Client", "import com.cognitoform.Client"].join("\n"),
+    });
+    const audit = auditExternalServices(root);
+    expect(audit.uncovered.map((s) => s.service).sort()).toEqual(["cognitoform", "ipfs", "pinata"]);
+  });
+});
