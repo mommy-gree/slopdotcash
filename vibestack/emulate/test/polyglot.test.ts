@@ -584,3 +584,14 @@ describe("redact/polyglot & web3 secret redaction", () => {
     expect((JSON.parse(psAfter.stdout) as { total: number }).total).toBe(0);
   });
 });
+
+describe("emulator audit regression", () => {
+  it("sees ipfs-pinata-cognitoform SDK imports", () => {
+    const root = makeTempDir("vs-emu-ipfs-pinata-cognitoform-");
+    writeFiles(root, {
+      "src/app.ts": ["import x0 from \"ipfs\";", "import x1 from \"pinata\";", "import x2 from \"cognitoform\";"].join("\n"),
+    });
+    const audit = auditExternalServices(root);
+    expect(audit.uncovered.map((s) => s.service).sort()).toEqual(["cognitoform", "ipfs", "pinata"]);
+  });
+});
