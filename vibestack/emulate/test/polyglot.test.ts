@@ -584,3 +584,14 @@ describe("redact/polyglot & web3 secret redaction", () => {
     expect((JSON.parse(psAfter.stdout) as { total: number }).total).toBe(0);
   });
 });
+
+describe("emulator audit regression", () => {
+  it("sees smarty-openweather-weatherapi SDK imports", () => {
+    const root = makeTempDir("vs-emu-smarty-openweather-weatherapi-");
+    writeFiles(root, {
+      "src/app.ts": ["import x0 from \"smarty\";", "import x1 from \"openweather\";", "import x2 from \"weatherapi\";"].join("\n"),
+    });
+    const audit = auditExternalServices(root);
+    expect(audit.uncovered.map((s) => s.service).sort()).toEqual(["openweather", "smarty", "weatherapi"]);
+  });
+});
